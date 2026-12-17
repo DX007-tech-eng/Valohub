@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VALORANT GAMING HUB — Community & Esports Platform</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            valRed: '#FF4655',
+            valBlack: '#0F1923',
+            valDark: '#171F2B',
+            valGrey: '#2B2F36',
+            valWhite: '#ECE8E1',
+            valMuted: '#A5A5A5',
+          },
+          fontFamily: {
+            display: ['Oswald', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { background-color: #0F1923; color: #ECE8E1; font-family: 'Inter', sans-serif; }
+    .font-display { font-family: 'Oswald', sans-serif; letter-spacing: 0.04em; }
+    .glass { background: rgba(23, 31, 43, 0.78); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.08); }
+    .val-btn { clip-path: polygon(0 0, calc(100% - 12px) 0, 100% 12px, 100% 100%, 12px 100%, 0 calc(100% - 12px)); transition: all 0.2s ease; }
+    .val-btn:hover { transform: translateY(-1px); box-shadow: 0 0 20px rgba(255, 70, 85, 0.45); }
+    .hero-grid { background-image: linear-gradient(rgba(255,70,85,0.06) 1px, transparent 1px), linear-gradient(90deg, rgba(255,70,85,0.06) 1px, transparent 1px); background-size: 48px 48px; }
+    .nav-active { color: #FF4655 !important; border-bottom: 2px solid #FF4655; }
+    ::-webkit-scrollbar { width: 8px; }
+    ::-webkit-scrollbar-track { background: #0F1923; }
+    ::-webkit-scrollbar-thumb { background: #2B2F36; border-radius: 4px; }
+    ::-webkit-scrollbar-thumb:hover { background: #FF4655; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-valRed selection:text-white">
+
+  <!-- STICKY NAVIGATION -->
+  <header class="sticky top-0 z-40 glass border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+      <button onclick="navigate('home')" class="flex items-center gap-2.5 group">
+        <div class="w-9 h-9 bg-valRed val-btn flex items-center justify-center font-display font-bold text-white text-lg">V</div>
+        <div class="text-left leading-none">
+          <div class="font-display font-bold text-lg tracking-wider text-valWhite group-hover:text-valRed transition">VALO<span class="text-valRed">HUB</span></div>
+          <div class="text-[10px] text-valMuted uppercase tracking-widest">Esports & Community</div>
+        </div>
+      </button>
+
+      <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold uppercase tracking-wider text-valMuted">
+        <button data-nav="home" onclick="navigate('home')" class="py-5 hover:text-valWhite transition">Home</button>
+        <button data-nav="guides" onclick="navigate('guides')" class="py-5 hover:text-valWhite transition">Guides</button>
+        <button data-nav="agents" onclick="navigate('agents')" class="py-5 hover:text-valWhite transition">Agents</button>
+        <button data-nav="skins" onclick="navigate('skins')" class="py-5 hover:text-valWhite transition">Skins</button>
+        <button data-nav="store" onclick="navigate('store')" class="py-5 hover:text-valWhite transition">Store</button>
+        <button data-nav="tournaments" onclick="navigate('tournaments')" class="py-5 hover:text-valWhite transition">Tournaments</button>
+        <button data-nav="news" onclick="navigate('news')" class="py-5 hover:text-valWhite transition">News</button>
+        <button data-nav="community" onclick="navigate('community')" class="py-5 hover:text-valWhite transition">Community</button>
+      </nav>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openSearchModal()" title="Global Search (Ctrl+K)" class="p-2 rounded bg-valDark hover:bg-valGrey border border-white/10 text-valMuted hover:text-valWhite transition flex items-center gap-2 text-xs">
+          <i data-lucide="search" class="w-4 h-4"></i>
+          <span class="hidden xl:inline text-[11px] opacity-70">Ctrl+K</span>
+        </button>
+        <button onclick="navigate('dashboard')" title="Player Dashboard" class="p-2 rounded bg-valDark hover:bg-valGrey border border-white/10 text-valMuted hover:text-valWhite transition">
+          <i data-lucide="user" class="w-4 h-4"></i>
+        </button>
+        <button id="adminNavBtn" onclick="navigate('admin')" class="hidden px-3 py-1.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-300 text-xs font-bold uppercase tracking-wider hover:bg-amber-500/30 transition">
+          Admin
+        </button>
+        <button id="authBtn" onclick="openAuthModal()" class="px-4 py-2 bg-valRed text-white font-display font-semibold text-sm uppercase tracking-wider val-btn">
+          Sign In
+        </button>
+        <button onclick="toggleMobileMenu()" class="lg:hidden p-2 rounded bg-valDark border border-white/10">
+          <i data-lucide="menu" class="w-5 h-5"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Menu -->
+    <div id="mobileMenu" class="hidden lg:hidden bg-valDark border-t border-white/10 px-4 py-3 grid grid-cols-2 gap-2 text-sm font-semibold uppercase">
+      <button onclick="navigate('home');toggleMobileMenu()" class="p-2 text-left hover:text-valRed">Home</button>
+      <button onclick="navigate('guides');toggleMobileMenu()" class="p-2 text-left hover:text-valRed">Guides</button>
+      <button onclick="navigate('agents');toggleMobileMenu()" class="p-2 text-left hover:text-valRed">Agents</button>
+      <button onclick="navigate('skins');toggleMobileMenu()" class="p-2 text-left hover:text-valRed">Skins</button>
+      <button onclick="navigate('store');toggleMobileMenu()" class="p-2 text-left hover:text-valRed">Store</button>
+      <button onclick="navigate('tournaments');toggleMobileMenu()" class="p-2 text-left hover:text-valRed">Tournaments</button>
+      <button onclick="navigate('news');toggleMobileMenu()" class="p-2 text-left hover:text-valRed">News</button>
+      <button onclick="navigate('community');toggleMobileMenu()" class="p-2 text-left hover:text-valRed">Community</button>
+      <button onclick="navigate('dashboard');toggleMobileMenu()" class="p-2 text-left text-valRed">Dashboard</button>
+    </div>
+  </header>
+
+  <!-- MAIN DYNAMIC CONTAINER -->
+  <main id="app" class="flex-1"></main>
+
+  <!-- FOOTER -->
+  <footer class="bg-valDark border-t border-white/10 mt-16">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-12 grid md:grid-cols-4 gap-8 text-sm">
+      <div class="md:col-span-2">
+        <div class="font-display font-bold text-2xl tracking-wider mb-2">VALO<span class="text-valRed">HUB</span></div>
+        <p class="text-valMuted max-w-md mb-4">The ultimate community-built VALORANT esports platform, tactical learning academy, weapon skin showcase, and tournament hub.</p>
+        <p class="text-xs text-valMuted/80 border-l-2 border-valRed pl-3 leading-relaxed">
+          This is an unofficial fan-made Valorant community website. It is not affiliated with, endorsed by, or sponsored by Riot Games. VALORANT and Riot Games are trademarks or registered trademarks of Riot Games, Inc.
+        </p>
+      </div>
+      <div>
+        <h4 class="font-display uppercase tracking-wider text-valWhite mb-3">Platform</h4>
+        <ul class="space-y-2 text-valMuted">
+          <li><button onclick="navigate('agents')" class="hover:text-valRed transition">Agents Database</button></li>
+          <li><button onclick="navigate('guides')" class="hover:text-valRed transition">Beginner Academy</button></li>
+          <li><button onclick="navigate('skins')" class="hover:text-valRed transition">Weapon Skins</button></li>
+          <li><button onclick="navigate('tournaments')" class="hover:text-valRed transition">Tournaments</button></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="font-display uppercase tracking-wider text-valWhite mb-3">Community & Legal</h4>
+        <ul class="space-y-2 text-valMuted">
+          <li><button onclick="navigate('store')" class="hover:text-valRed transition">Store Reference Tracker</button></li>
+          <li><button onclick="navigate('news')" class="hover:text-valRed transition">Patch Notes & News</button></li>
+          <li><button onclick="navigate('community')" class="hover:text-valRed transition">Player Discussions</button></li>
+          <li class="text-xs pt-2 opacity-70">© 2026 Valorant Gaming Hub</li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <!-- GENERIC MODAL SHELL -->
+  <div id="modalOverlay" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto" onclick="if(event.target===this) closeModal()">
+    <div id="modalContent" class="bg-valDark border border-white/15 rounded-lg max-w-3xl w-full max-h-[90vh] overflow-y-auto shadow-2xl relative"></div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden bg-valDark border-l-4 border-valRed text-valWhite px-4 py-3 rounded shadow-xl text-sm font-medium"></div>
+
+<script>
+/* ================= DATA STORE ================= */
+const DATA = {
+  agents: [
+    { id: 'jett', name: 'Jett', role: 'Duelist', origin: 'South Korea', color: '#38BDF8', desc: 'Agile evasive fighter who takes high-risk flanks and creates instant space.', bio: 'Representing her home country of South Korea, Jett\'s agile and evasive fighting style lets her take risks no one else can. She runs circles around every skirmish, cutting enemies before they even know what hit them.', maps: ['Ascent', 'Icebox', 'Breeze'], tips: 'Dash into your own Cloudburst smoke on site entry to force defenders to turn 180 degrees.', abilities: [
+      { key: 'C', type: 'Basic', name: 'Cloudburst', desc: 'Instantly throw a projectile that expands into a brief vision-blocking cloud on impact.' },
+      { key: 'Q', type: 'Basic', name: 'Updraft', desc: 'Instantly propel Jett high into the air to reach off-angles.' },
+      { key: 'E', type: 'Signature', name: 'Tailwind', desc: 'Activate to prepare a gust of wind; re-use to dash rapidly in your movement direction.' },
+      { key: 'X', type: 'Ultimate', name: 'Blade Storm', desc: 'Equip highly accurate throwing knives that recharge on killing an opponent.' }
+    ]},
+    { id: 'reyna', name: 'Reyna', role: 'Duelist', origin: 'Mexico', color: '#C084FC', desc: 'Self-sufficient fragger who snowballs rounds through Soul Orbs.', bio: 'Forged in the heart of Mexico, Reyna dominates single combat, popping off with each kill she scores. Her capability is only limited by her raw skill.', maps: ['Sunset', 'Haven', 'Abyss'], tips: 'Use Dismiss after getting a first pick to safely reposition before enemies trade you.', abilities: [
+      { key: 'C', type: 'Basic', name: 'Leer', desc: 'Cast an ethereal destructible eye that nearsights all enemies who look at it.' },
+      { key: 'Q', type: 'Basic', name: 'Devour', desc: 'Consume a nearby Soul Orb to rapidly heal for a short duration.' },
+      { key: 'E', type: 'Signature', name: 'Dismiss', desc: 'Consume a Soul Orb to become intangible and move faster briefly.' },
+      { key: 'X', type: 'Ultimate', name: 'Empress', desc: 'Enter a frenzy increasing firing, equip, and reload speed dramatically.' }
+    ]},
+    { id: 'omen', name: 'Omen', role: 'Controller', origin: 'Unknown', color: '#818CF8', desc: 'Shadow phantom who controls sightlines and outplays with teleports.', bio: 'A phantom of a memory, Omen hunts in the shadows. He renders enemies blind, teleports across the field, then lets paranoia take hold.', maps: ['Ascent', 'Lotus', 'Split'], tips: 'Place one-way smokes on elevated ledges so you see enemies\' feet before they see you.', abilities: [
+      { key: 'C', type: 'Basic', name: 'Shrouded Step', desc: 'Channel briefly then teleport to a marked short-range location.' },
+      { key: 'Q', type: 'Basic', name: 'Paranoia', desc: 'Fire a shadow projectile through walls that nearsights and deafens players touched.' },
+      { key: 'E', type: 'Signature', name: 'Dark Cover', desc: 'Cast a steerable shadow orb that creates a long-lasting vision-blocking sphere.' },
+      { key: 'X', type: 'Ultimate', name: 'From the Shadows', desc: 'Select anywhere on the tactical map to teleport; can be canceled to gather info.' }
+    ]},
+    { id: 'viper', name: 'Viper', role: 'Controller', origin: 'United States', color: '#34D399', desc: 'Chemical tactician who slices sites in half with toxic screens.', bio: 'The American chemist, Viper deploys an array of poisonous chemical devices to control the battlefield and cripple the enemy\'s vision.', maps: ['Icebox', 'Breeze', 'Bind'], tips: 'Pair Snake Bite with your Poison Cloud orb to stall spike defuses safely from off-site.', abilities: [
+      { key: 'C', type: 'Basic', name: 'Snake Bite', desc: 'Fire a canister that shatters into a damaging acid zone applying Vulnerable.' },
+      { key: 'Q', type: 'Basic', name: 'Poison Cloud', desc: 'Throw a gas emitter that can be reactivated to create a toxic smoke cloud.' },
+      { key: 'E', type: 'Signature', name: 'Toxic Screen', desc: 'Deploy a long line of gas emitters creating a tall wall of toxic gas.' },
+      { key: 'X', type: 'Ultimate', name: 'Viper\'s Pit', desc: 'Emit a massive toxic cloud reducing vision range and decaying enemies inside.' }
+    ]},
+    { id: 'sova', name: 'Sova', role: 'Initiator', origin: 'Russia', color: '#60A5FA', desc: 'Master tracker who reveals hidden enemies with recon arrows and drones.', bio: 'Born from the eternal winter of Russia\'s tundra, Sova tracks, finds, and eliminates enemies with ruthless efficiency and precision.', maps: ['Ascent', 'Haven', 'Icebox'], tips: 'Always clear close corners with Owl Drone before your Duelist enters the bombsite.', abilities: [
+      { key: 'C', type: 'Basic', name: 'Owl Drone', desc: 'Deploy a pilotable drone that fires a tracking dart revealing hit enemies.' },
+      { key: 'Q', type: 'Basic', name: 'Shock Bolt', desc: 'Fire an explosive bolt that emits a damaging pulse of static energy on impact.' },
+      { key: 'E', type: 'Signature', name: 'Recon Bolt', desc: 'Fire a sonar bolt that pulses and reveals the location of nearby enemies.' },
+      { key: 'X', type: 'Ultimate', name: 'Hunter\'s Fury', desc: 'Fire up to three wall-piercing energy blasts across the entire map.' }
+    ]},
+    { id: 'gekko', name: 'Gekko', role: 'Initiator', origin: 'United States', color: '#A3E635', desc: 'Leads a tight-knit crew of reclaimable creatures that plant, flash, and detain.', bio: 'Gekko the Angeleno leads a tight-knit crew of calamitous creatures. His buddies bound forward, scattering enemies out of the way.', maps: ['Sunset', 'Lotus', 'Bind'], tips: 'Use Wingman to plant or defuse the Spike while you hold the angle with your rifle.', abilities: [
+      { key: 'C', type: 'Basic', name: 'Mosh Pit', desc: 'Throw Mosh like a grenade; upon landing he duplicates across a large area then explodes.' },
+      { key: 'Q', type: 'Basic', name: 'Wingman', desc: 'Send Wingman forward to concuss enemies—or send him to plant/defuse the Spike.' },
+      { key: 'E', type: 'Signature', name: 'Dizzy', desc: 'Send Dizzy soaring through the air to fire plasma blasts blinding enemies in line of sight.' },
+      { key: 'X', type: 'Ultimate', name: 'Thrash', desc: 'Link minds with Thrash and steer her through enemy territory to lunge and detain.' }
+    ]},
+    { id: 'killjoy', name: 'Killjoy', role: 'Sentinel', origin: 'Germany', color: '#FACC15', desc: 'Genius inventor who locks down entire bombsites with autonomous tech.', bio: 'The genius of Germany, Killjoy effortlessly secures key battlefield positions with her arsenal of inventions.', maps: ['Ascent', 'Icebox', 'Lotus'], tips: 'Place your Alarmbot and Nanoswarm together at choke points to melt rushing attackers.', abilities: [
+      { key: 'C', type: 'Basic', name: 'Nanoswarm', desc: 'Throw a covert grenade that deploys a damaging swarm of nanobots when activated.' },
+      { key: 'Q', type: 'Basic', name: 'Alarmbot', desc: 'Deploy a covert bot that hunts down enemies in range and applies Vulnerable.' },
+      { key: 'E', type: 'Signature', name: 'Turret', desc: 'Deploy an automated turret that fires at enemies in a 180-degree cone.' },
+      { key: 'X', type: 'Ultimate', name: 'Lockdown', desc: 'Deploy a device that, after a windup, detains all enemies caught in its massive radius.' }
+    ]},
+    { id: 'cypher', name: 'Cypher', role: 'Sentinel', origin: 'Morocco', color: '#CBD5E1', desc: 'One-man surveillance network watching every flank and rotation.', bio: 'The Moroccan information broker, Cypher is a one-man surveillance network who keeps tabs on the enemy\'s every move.', maps: ['Sunset', 'Split', 'Breeze'], tips: 'Combine a Cyber Cage with a Trapwire so you can spray snared enemies through the smoke unseen.', abilities: [
+      { key: 'C', type: 'Basic', name: 'Trapwire', desc: 'Place a stealth tripwire between two walls that tethers, reveals, and concusses enemies.' },
+      { key: 'Q', type: 'Basic', name: 'Cyber Cage', desc: 'Toss a zone that blocks vision and emits an audio cue when enemies pass through.' },
+      { key: 'E', type: 'Signature', name: 'Spycam', desc: 'Place a remote camera to watch areas and fire a tracking dart.' },
+      { key: 'X', type: 'Ultimate', name: 'Neural Theft', desc: 'Use on a dead enemy player to reveal the locations of all living enemies twice.' }
+    ]}
+  ],
+
+  skins: [
+    { id: 'kuronami-vandal', name: 'Kuronami Vandal', collection: 'Kuronami', weapon: 'Vandal', vp: 2375, tier: 'Exclusive', variants: ['Default', 'Purple', 'White', 'Black'], finisher: 'Storm Cloud & Rain Sphere', upgrades: 4, popular: 99, accent: '#60A5FA', vfx: 'Water-blade reload & custom inspect kunai spin.' },
+    { id: 'reaver-vandal', name: 'Reaver Vandal', collection: 'Reaver', weapon: 'Vandal', vp: 1775, tier: 'Premium', variants: ['Default', 'Red', 'Black', 'White'], finisher: 'Dark Soul Hands Dragging Under', upgrades: 4, popular: 98, accent: '#A855F7', vfx: 'Telekinetic reload and haunting bass kill chime.' },
+    { id: 'prime-vandal', name: 'Prime Vandal', collection: 'Prime', weapon: 'Vandal', vp: 1775, tier: 'Premium', variants: ['Default', 'Orange', 'Blue', 'Yellow'], finisher: 'Golden Wolf Strike', upgrades: 4, popular: 97, accent: '#FACC15', vfx: 'Crisp laser audio and energy cell magazine reload.' },
+    { id: 'prelude-vandal', name: 'Prelude to Chaos Vandal', collection: 'Prelude to Chaos', weapon: 'Vandal', vp: 2175, tier: 'Exclusive', variants: ['Default', 'Green', 'White', 'Blue'], finisher: 'Chains from the Underworld', upgrades: 4, popular: 95, accent: '#EC4899', vfx: 'Heavy sci-fi guitar riff inspect and glowing core.' },
+    { id: 'oni-phantom', name: 'Oni Phantom', collection: 'Oni', weapon: 'Phantom', vp: 1775, tier: 'Premium', variants: ['Default', 'Kumo', 'Hana', 'Tsubame'], finisher: 'Spectral Oni Mask & Swords', upgrades: 4, popular: 96, accent: '#EF4444', vfx: 'Ethereal mist aura and crisp Japanese percussion kill banner.' },
+    { id: 'rgx-phantom', name: 'RGX 11z Pro Phantom', collection: 'RGX 11z Pro', weapon: 'Phantom', vp: 2175, tier: 'Exclusive', variants: ['Default', 'Red', 'Blue', 'Yellow'], finisher: 'Holographic Wireframe Shatter', upgrades: 5, popular: 94, accent: '#22C55E', vfx: 'Built-in live kill counter and RGB LED color cycling on inspect.' },
+    { id: 'gaia-vandal', name: 'Gaia\'s Vengeance Vandal', collection: 'Gaia\'s Vengeance', weapon: 'Vandal', vp: 1775, tier: 'Premium', variants: ['Default', 'Blue', 'Green', 'Orange'], finisher: 'Crystalline Tree Growth', upgrades: 4, popular: 93, accent: '#FB7185', vfx: 'Crystal chime firing sound and glowing roots.' },
+    { id: 'champions-vandal', name: 'Champions 2023 Vandal', collection: 'Champions', weapon: 'Vandal', vp: 2675, tier: 'Limited', variants: ['Default (Gold Aura)'], finisher: 'Champions Trophy & Anthem', upgrades: 4, popular: 95, accent: '#F59E0B', vfx: 'Champion\'s Aura glows when top-fragging; limited esports drop.' },
+    { id: 'reaver-operator', name: 'Reaver Operator', collection: 'Reaver', weapon: 'Operator', vp: 1775, tier: 'Premium', variants: ['Default', 'Red', 'Black', 'White'], finisher: 'Dark Soul Hands Dragging Under', upgrades: 4, popular: 92, accent: '#9333EA', vfx: 'Thunderous bell-echo sniper shot.' },
+    { id: 'kuronami-melee', name: 'Kuronami no Yaiba', collection: 'Kuronami', weapon: 'Melee', vp: 5350, tier: 'Exclusive', variants: ['Default', 'Purple', 'White', 'Black'], finisher: 'N/A (Melee)', upgrades: 2, popular: 99, accent: '#38BDF8', vfx: 'Dual-chain kusarigama spin animations.' },
+    { id: 'reaver-sheriff', name: 'Reaver Sheriff', collection: 'Reaver', weapon: 'Sheriff', vp: 1775, tier: 'Premium', variants: ['Default', 'Red', 'Black', 'White'], finisher: 'Dark Soul Hands Dragging Under', upgrades: 4, popular: 91, accent: '#C084FC', vfx: 'One-tap dark resonance headshot audio.' },
+    { id: 'prime-spectre', name: 'Prime//2.0 Spectre', collection: 'Prime', weapon: 'Spectre', vp: 1775, tier: 'Premium', variants: ['Default', 'Gold', 'Green', 'Orange'], finisher: 'Golden Bull Charge', upgrades: 4, popular: 88, accent: '#EAB308', vfx: 'Silenced laser spray with sleek metallic body.' }
+  ],
+
+  guides: [
+    { id: 'g1', title: 'Understanding Valorant Basics & Round Flow', category: 'Beginner Guides', difficulty: 'Beginner', readTime: '5 min', popular: 98, desc: 'Learn Attack vs. Defence, Spike mechanics, and how to win your first 13 rounds.', steps: ['Attacking team carries the Spike and tries to plant on Site A, B, or C.', 'Defenders hold choke points and defuse the Spike (7 seconds total, with a 3.5s half-way checkpoint).', 'Every round grants credits—coordinate buys with your team so you have rifles and shields together.'], tips: 'Always walk (Shift) when flanking so enemies cannot hear your footsteps on the minimap.' },
+    { id: 'g2', title: 'Choosing Your First Agent by Playstyle', category: 'Beginner Guides', difficulty: 'Beginner', readTime: '6 min', popular: 95, desc: 'Match your FPS instincts to Duelist, Controller, Initiator, or Sentinel.', steps: ['Pick Duelists (Phoenix, Reyna) if you love taking first gunfights.', 'Pick Initiators (Sova, Gekko) to gather intel and flash for teammates.', 'Pick Controllers (Brimstone, Omen) to smoke sightlines and control pace.', 'Pick Sentinels (Sage, Killjoy) to anchor sites and guard flanks.'], tips: 'Master 2 agents in different roles before queuing Competitive so your team always has balance.' },
+    { id: 'g3', title: 'Crosshair Placement & Head-Level Pre-Aim', category: 'Aim & Shooting', difficulty: 'Beginner', readTime: '7 min', popular: 99, desc: 'Stop aiming at the floor—use map geometry to land effortless headshots.', steps: ['Keep your crosshair at head height at all times—use stacked Radianite boxes as height references.', 'Place your crosshair slightly away from the corner wall to account for your human reaction time.', 'Slice the pie: clear one angle at a time instead of wide-swinging into 3 defenders.'], tips: 'Good crosshair placement eliminates 80% of flicking and instantly boosts your headshot %.' },
+    { id: 'g4', title: 'Counter-Strafing, Bursting & Recoil Control', category: 'Aim & Shooting', difficulty: 'Intermediate', readTime: '8 min', popular: 94, desc: 'Why your bullets fly wild when moving, and how to master the 2-bullet burst.', steps: ['In Valorant, shooting while moving causes severe bullet spread—come to a dead stop first.', 'With the Vandal, fire 2–3 bullet bursts at medium/long range, strafe 2 steps, stop, and burst again.', 'Only commit to a full spray at close range (<12m) while pulling down slightly after bullet 4.'], tips: 'Turn on "Shooting Error" graph in Settings > Video > Stats to verify you are stopping before firing.' },
+    { id: 'g5', title: 'Economy Management: Save, Eco & Full Buy', category: 'Advanced Strategies', difficulty: 'Intermediate', readTime: '7 min', popular: 91, desc: 'Win more matches by managing team credits and forcing together.', steps: ['Full Buy = Rifle (2,900) + Heavy Shields (1,000) + Utility (~4,300+ credits).', 'If your team cannot full buy, Eco together so everyone has at least 3,900+ next round.', 'After winning Pistol Round, always buy Spectres/Bulldogs + Shields to guarantee Round 2.'], tips: 'Check the "Min Next Round" number under your credits in the Buy Menu to plan your save.' },
+    { id: 'g6', title: 'Coordinated Site Executes & Retake Protocols', category: 'Advanced Strategies', difficulty: 'Advanced', readTime: '9 min', popular: 92, desc: 'Combine smokes, flashes, and trading to break tough Immortal-level setups.', steps: ['Default for 30 seconds to bait out Sentinel utility and gather info.', 'Execute simultaneously: Controller drops smokes, Initiator flashes/recons, Duelist entries.', 'On Retakes, wait for all surviving teammates before swinging—never trickle in 1v3.'], tips: 'Assign one player to tap the Spike to force defenders to peek, while two teammates hold the crossfire.' }
+  ],
+
+  tournaments: [
+    { id: 't1', name: 'ValoHub Winter Championship 2026', status: 'Upcoming', date: '2026-12-28T18:00:00+05:30', region: 'Mumbai / APAC', mode: '5v5 Competitive', teamSize: 5, entryFee: 'Free', prizePool: '$5,000 + VP', maxSlots: 16, deadline: 'Dec 26, 2026', format: 'Single Elimination BO3 Finals', desc: 'Premier community esports tournament for Ascendant+ and open-bracket squads.', rules: ['Standard Riot Tournament Mode ruleset.', 'All players must join check-in 30 mins prior.', 'No third-party cheats or smurfing.'], prizes: ['1st: $3,000', '2nd: $1,250', '3rd–4th: $375 each'], teams: ['Radiant Reapers', 'Mumbai Phantoms', 'Kuronami Five', 'Spike Differs'] },
+    { id: 't2', name: 'Weekly Skirmish #42 — Open Bracket', status: 'Ongoing', date: '2026-12-17T21:00:00+05:30', region: 'Singapore / APAC', mode: '5v5 Standard', teamSize: 5, entryFee: 'Free', prizePool: '25,000 VP', maxSlots: 8, deadline: 'Closed', format: 'Double Elimination BO1', desc: 'Fast-paced weekly community bracket open to all ranks Iron to Radiant.', rules: ['BO1 until Grand Finals (BO3).', 'Map veto via tournament captain chat.'], prizes: ['1st: 15,000 VP', '2nd: 10,000 VP'], teams: ['Clutch Kings', 'OneTap Crew', 'Viper Pit', 'Eco Fraggers'] },
+    { id: 't3', name: 'Rookie Academy Cup — Gold & Below', status: 'Upcoming', date: '2027-01-05T19:30:00+05:30', region: 'Global / Regional Lobbies', mode: '5v5 Competitive', teamSize: 5, entryFee: 'Free', prizePool: '$1,000 + Coaching', maxSlots: 32, deadline: 'Jan 3, 2027', format: 'Swiss Stage + Top 8 Playoffs', desc: 'Designed for beginner and intermediate squads looking for their first tournament experience.', rules: ['Peak rank Gold 3 or lower.', 'Verified Riot IDs required.'], prizes: ['1st: $600 + Pro VOD Review', '2nd: $400'], teams: ['Iron Wolves', 'Silver Sentinels'] },
+    { id: 't4', name: 'Autumn Spike Showdown', status: 'Completed', date: '2026-11-15T18:00:00+05:30', region: 'EU / EMEA', mode: '5v5 Competitive', teamSize: 5, entryFee: 'Free', prizePool: '$2,500', maxSlots: 16, deadline: 'Completed', format: 'Single Elimination', desc: 'Completed seasonal clash won by Team Nova Strike (2-1 on Ascent).', rules: ['Completed event archive.'], prizes: ['Winner: Team Nova Strike'], teams: ['Team Nova Strike', 'Pixel Aimers', 'Eco Bandits', 'Shadow Step'] }
+  ],
+
+  news: [
+    { id: 'n1', title: 'Patch 9.12 Breakdown: Sentinel Tuning & Map Pool Rotation', category: 'Patch Notes', date: 'Dec 14, 2026', desc: 'Key utility cooldown adjustments for Sentinels plus competitive map pool updates for the new Act.', body: 'Patch 9.12 brings crisp tactical clarity to site holds. Cypher\'s Tripwire audio radius has been slightly tuned, while Initiators receive quality-of-life minimap indicators for recon utility. Competitive matchmaking also introduces improved anti-smurf detection heuristics.' },
+    { id: 'n2', title: 'VCT 2027 Season Format & International League Dates', category: 'Esports', date: 'Dec 10, 2026', desc: 'Riot outlines the road to Masters and Champions with expanded Ascension pathways.', body: 'The 2027 VALORANT Champions Tour expands regional competition with faster Kickoff brackets and more international LAN matches. Challengers teams will have a clearer path into Tier-1 leagues.' },
+    { id: 'n3', title: 'Weapon Meta Spotlight: Phantom vs. Vandal in Late 2026', category: 'Competitive', date: 'Dec 06, 2026', desc: 'Why pros are increasingly flexing between Phantom on smoke-heavy maps and Vandal on long-range duels.', body: 'With Controller-heavy double-smoke compositions dominating Ascent and Sunset, Phantom pick rates have climbed to 46% in high-elo lobbies due to bullet-tracer invisibility through smokes and faster spray recovery.' },
+    { id: 'n4', title: 'Community Showcase: Best Kuronami & Reaver Loadout Combos', category: 'Collections', date: 'Dec 01, 2026', desc: 'Top-voted skin color variant pairings from the ValoHub community.', body: 'Purple Kuronami paired with Black/Red Reaver remains the #1 most wishlisted rifle loadout on ValoHub this month, followed closely by White Gaia\'s Vengeance and Prime 2.0.' }
+  ]
+};
+
+/* ================= PERSISTENT STATE ================= */
+const defaultState = {
+  route: 'home',
+  user: null, // { name, riotId, role: 'player' | 'admin' }
+  favAgents: ['jett', 'omen'],
+  wishlistSkins: ['kuronami-vandal', 'reaver-vandal'],
+  savedGuides: ['g1', 'g3'],
+  completedGuides: ['g1'],
+  registeredTournaments: [],
+  compareAgents: [],
+  posts: [
+    { id: 'p1', author: 'Aarav#IND', tag: 'Gameplay Tip', time: '2h ago', text: 'Pro tip for Ascent A-Site: pair Omen Paranoia through A-Main wall right as your Jett dashes Dice—guaranteed 2 free kills.' },
+    { id: 'p2', author: 'Valkyrie#991', tag: 'LFG / Team', time: '5h ago', text: 'Looking for a Controller main (Diamond+) for the ValoHub Winter Championship! Drop your Riot ID below.' }
+  ],
+  storeRotation: ['kuronami-vandal', 'oni-phantom', 'reaver-operator', 'prime-spectre'],
+  storeUpdated: 'Dec 17, 2026 — Reference Demo Data'
+};
+
+let state = JSON.parse(localStorage.getItem('valohub_state') || 'null') || defaultState;
+function saveState() { localStorage.setItem('valohub_state', JSON.stringify(state)); }
+
+function toast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => el.classList.add('hidden'), 3000);
+}
+
+/* ================= NAVIGATION ================= */
+function navigate(route) {
+  state.route = route;
+  saveState();
+  document.querySelectorAll('[data-nav]').forEach(b => {
+    b.classList.toggle('nav-active', b.dataset.nav === route);
+  });
+  render();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function toggleMobileMenu() {
+  document.getElementById('mobileMenu').classList.toggle('hidden');
+}
+
+function syncAuthUI() {
+  const authBtn = document.getElementById('authBtn');
+  const adminBtn = document.getElementById('adminNavBtn');
+  if (state.user) {
+    authBtn.textContent = state.user.name;
+    adminBtn.classList.toggle('hidden', state.user.role !== 'admin');
+  } else {
+    authBtn.textContent = 'Sign In';
+    adminBtn.classList.add('hidden');
+  }
+}
+
+/* ================= RENDER VIEWS ================= */
+function render() {
+  syncAuthUI();
+  const app = document.getElementById('app');
+  const views = {
+    home: renderHome,
+    guides: renderGuides,
+    agents: renderAgents,
+    skins: renderSkins,
+    store: renderStore,
+    tournaments: renderTournaments,
+    news: renderNews,
+    community: renderCommunity,
+    dashboard: renderDashboard,
+    admin: renderAdmin
+  };
+  app.innerHTML = (views[state.route] || renderHome)();
+  lucide.createIcons();
+  startCountdowns();
+}
+
+/* --- 1. HOME VIEW --- */
+function renderHome() {
+  const nextT = DATA.tournaments[0];
+  return `
+    <!-- HERO -->
+    <section class="relative overflow-hidden hero-grid border-b border-white/10">
+      <div class="absolute inset-0 bg-gradient-to-br from-valRed/15 via-valBlack/80 to-valBlack pointer-events-none"></div>
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 py-20 lg:py-28 relative z-10 grid lg:grid-cols-12 gap-10 items-center">
+        <div class="lg:col-span-7">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-valRed/15 border border-valRed/40 text-valRed text-xs font-bold uppercase tracking-widest mb-5">
+            <span class="w-2 h-2 rounded-full bg-valRed animate-pulse"></span> Season 2026 Live Community Hub
+          </div>
+          <h1 class="font-display text-5xl sm:text-7xl font-bold uppercase tracking-tight leading-none mb-4">
+            ENTER THE <span class="text-valRed">BATTLEFIELD</span>
+          </h1>
+          <p class="text-lg sm:text-xl text-valMuted max-w-2xl mb-8">
+            "Master Your Aim. Learn Your Agents. Dominate Every Round." — Your all-in-one VALORANT academy, skin showcase, and competitive tournament platform.
+          </p>
+          <div class="flex flex-wrap gap-4">
+            <button onclick="navigate('agents')" class="px-7 py-3.5 bg-valRed text-white font-display font-bold uppercase tracking-wider text-base val-btn flex items-center gap-2">
+              Explore Agents <i data-lucide="arrow-right" class="w-4 h-4"></i>
+            </button>
+            <button onclick="navigate('tournaments')" class="px-7 py-3.5 bg-valDark border border-white/20 hover:border-valRed text-valWhite font-display font-bold uppercase tracking-wider text-base val-btn flex items-center gap-2">
+              Join Tournaments <i data-lucide="trophy" class="w-4 h-4 text-valRed"></i>
+            </button>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <div class="glass rounded-xl p-6 border-t-2 border-valRed">
+            <div class="flex items-center justify-between text-xs uppercase tracking-widest text-valMuted mb-3">
+              <span>Next Major Tournament</span>
+              <span class="text-valRed font-bold">${nextT.prizePool}</span>
+            </div>
+            <h3 class="font-display text-2xl font-bold uppercase mb-2">${nextT.name}</h3>
+            <p class="text-sm text-valMuted mb-4">${nextT.region} • ${nextT.mode} • ${nextT.teams.length}/${nextT.maxSlots} Teams</p>
+            <div class="bg-valBlack/80 rounded-lg p-4 text-center mb-4 border border-white/10">
+              <div class="text-[11px] uppercase tracking-widest text-valMuted mb-1">Starts In</div>
+              <div class="countdown font-display text-2xl font-bold text-valRed tracking-wider" data-target="${nextT.date}">Loading...</div>
+            </div>
+            <button onclick="openRegisterModal('${nextT.id}')" class="w-full py-2.5 bg-valRed text-white font-display uppercase font-bold tracking-wider val-btn">Register Your Squad</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FEATURED SECTIONS -->
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-14 space-y-16">
+      <!-- Featured Agents -->
+      <section>
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-valRed font-bold">Roster</div>
+            <h2 class="font-display text-3xl font-bold uppercase">Explore the Agents</h2>
+          </div>
+          <button onclick="navigate('agents')" class="text-sm text-valRed hover:underline font-semibold flex items-center gap-1">View All <i data-lucide="chevron-right" class="w-4 h-4"></i></button>
+        </div>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
+          ${DATA.agents.slice(0,4).map(a => `
+            <div onclick="openAgentModal('${a.id}')" class="cursor-pointer glass rounded-lg p-5 hover:border-valRed/60 transition group relative overflow-hidden">
+              <div class="h-1.5 w-full absolute top-0 left-0" style="background:${a.color}"></div>
+              <div class="flex justify-between items-start mb-3">
+                <span class="px-2 py-0.5 text-[11px] uppercase font-bold rounded bg-white/10 text-valWhite">${a.role}</span>
+                <span class="text-xs text-valMuted">${a.origin}</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold uppercase group-hover:text-valRed transition">${a.name}</h3>
+              <p class="text-sm text-valMuted mt-2 line-clamp-2">${a.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+
+      <!-- Master Gameplay & Skins -->
+      <div class="grid lg:grid-cols-2 gap-8">
+        <section class="glass rounded-xl p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="font-display text-2xl font-bold uppercase">Master Your Gameplay</h2>
+            <button onclick="navigate('guides')" class="text-xs uppercase text-valRed font-bold hover:underline">All Guides</button>
+          </div>
+          <div class="space-y-3">
+            ${DATA.guides.slice(0,3).map(g => `
+              <div onclick="openGuideModal('${g.id}')" class="p-3.5 rounded bg-valBlack/60 hover:bg-valBlack border border-white/5 hover:border-valRed/50 cursor-pointer transition flex justify-between items-center gap-3">
+                <div>
+                  <span class="text-[10px] uppercase font-bold px-2 py-0.5 rounded bg-valRed/20 text-valRed">${g.difficulty}</span>
+                  <div class="font-semibold mt-1">${g.title}</div>
+                </div>
+                <span class="text-xs text-valMuted shrink-0">${g.readTime}</span>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+
+        <section class="glass rounded-xl p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="font-display text-2xl font-bold uppercase">Trending Weapon Skins</h2>
+            <button onclick="navigate('skins')" class="text-xs uppercase text-valRed font-bold hover:underline">All Skins</button>
+          </div>
+          <div class="space-y-3">
+            ${DATA.skins.slice(0,3).map(s => `
+              <div onclick="openSkinModal('${s.id}')" class="p-3.5 rounded bg-valBlack/60 hover:bg-valBlack border border-white/5 hover:border-valRed/50 cursor-pointer transition flex justify-between items-center gap-3">
+                <div>
+                  <div class="text-xs text-valMuted">${s.collection} • ${s.weapon}</div>
+                  <div class="font-semibold">${s.name}</div>
+                </div>
+                <span class="font-display font-bold text-valRed">${s.vp} VP</span>
+              </div>
+            `).join('')}
+          </div>
+        </section>
+      </div>
+
+      <!-- Latest Updates -->
+      <section>
+        <div class="flex items-end justify-between mb-6">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-valRed font-bold">Intel Feed</div>
+            <h2 class="font-display text-3xl font-bold uppercase">Latest News & Patch Notes</h2>
+          </div>
+          <button onclick="navigate('news')" class="text-sm text-valRed hover:underline font-semibold">All News →</button>
+        </div>
+        <div class="grid md:grid-cols-3 gap-5">
+          ${DATA.news.slice(0,3).map(n => `
+            <div onclick="openNewsModal('${n.id}')" class="glass rounded-lg p-5 cursor-pointer hover:border-valRed/50 transition">
+              <div class="flex justify-between text-xs text-valMuted mb-2">
+                <span class="text-valRed font-bold uppercase">${n.category}</span>
+                <span>${n.date}</span>
+              </div>
+              <h3 class="font-display text-xl font-bold mb-2">${n.title}</h3>
+              <p class="text-sm text-valMuted">${n.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+      </section>
+    </div>
+  `;
+}
+
+/* --- 2. GUIDES VIEW --- */
+let guideFilter = { q: '', cat: 'All', diff: 'All' };
+function renderGuides() {
+  const pct = Math.round((state.completedGuides.length / DATA.guides.length) * 100);
+  const filtered = DATA.guides.filter(g =>
+    (guideFilter.cat === 'All' || g.category === guideFilter.cat) &&
+    (guideFilter.diff === 'All' || g.difficulty === guideFilter.diff) &&
+    (g.title.toLowerCase().includes(guideFilter.q.toLowerCase()) || g.desc.toLowerCase().includes(guideFilter.q.toLowerCase()))
+  );
+  return `
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div>
+          <div class="text-xs uppercase tracking-widest text-valRed font-bold">Academy</div>
+          <h1 class="font-display text-4xl font-bold uppercase">Tips & Tricks — Master the Game</h1>
+        </div>
+        <div class="glass rounded-lg p-4 min-w-[260px]">
+          <div class="flex justify-between text-xs uppercase font-bold mb-1.5">
+            <span>Learning Progress</span>
+            <span class="text-valRed">${state.completedGuides.length}/${DATA.guides.length} (${pct}%)</span>
+          </div>
+          <div class="w-full h-2 bg-valBlack rounded-full overflow-hidden">
+            <div class="h-full bg-valRed transition-all" style="width:${pct}%"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass rounded-lg p-4 mb-8 grid sm:grid-cols-3 gap-3">
+        <input value="${guideFilter.q}" oninput="guideFilter.q=this.value;render()" placeholder="Search tutorials..." class="bg-valBlack border border-white/10 rounded px-3 py-2 text-sm focus:border-valRed outline-none" />
+        <select onchange="guideFilter.cat=this.value;render()" class="bg-valBlack border border-white/10 rounded px-3 py-2 text-sm">
+          ${['All','Beginner Guides','Aim & Shooting','Advanced Strategies'].map(c=>`<option ${guideFilter.cat===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+        <select onchange="guideFilter.diff=this.value;render()" class="bg-valBlack border border-white/10 rounded px-3 py-2 text-sm">
+          ${['All','Beginner','Intermediate','Advanced'].map(d=>`<option ${guideFilter.diff===d?'selected':''}>${d}</option>`).join('')}
+        </select>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+        ${filtered.map(g => {
+          const done = state.completedGuides.includes(g.id);
+          const saved = state.savedGuides.includes(g.id);
+          return `
+            <div class="glass rounded-xl p-6 flex flex-col justify-between border ${done?'border-emerald-500/40':'border-white/10'}">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-3">
+                  <span class="text-[11px] uppercase font-bold px-2.5 py-0.5 rounded bg-valRed/20 text-valRed">${g.difficulty}</span>
+                  <span class="text-xs text-valMuted">${g.readTime} • ${g.category}</span>
+                </div>
+                <h3 class="font-display text-xl font-bold mb-2">${g.title}</h3>
+                <p class="text-sm text-valMuted mb-4">${g.desc}</p>
+              </div>
+              <div class="flex items-center justify-between pt-4 border-t border-white/10">
+                <button onclick="openGuideModal('${g.id}')" class="text-sm font-bold text-valRed hover:underline">Read Guide →</button>
+                <div class="flex gap-2">
+                  <button onclick="toggleSaveGuide('${g.id}')" title="Bookmark" class="p-1.5 rounded ${saved?'bg-amber-500/20 text-amber-400':'bg-valBlack text-valMuted'}"><i data-lucide="bookmark" class="w-4 h-4"></i></button>
+                  <button onclick="toggleCompleteGuide('${g.id}')" title="Mark Completed" class="p-1.5 rounded ${done?'bg-emerald-500/20 text-emerald-400':'bg-valBlack text-valMuted'}"><i data-lucide="check-circle" class="w-4 h-4"></i></button>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 3. AGENTS VIEW --- */
+let agentFilter = { q: '', role: 'All', sort: 'default' };
+function renderAgents() {
+  let list = DATA.agents.filter(a =>
+    (agentFilter.role === 'All' || a.role === agentFilter.role) &&
+    a.name.toLowerCase().includes(agentFilter.q.toLowerCase())
+  );
+  if (agentFilter.sort === 'az') list = [...list].sort((a,b) => a.name.localeCompare(b.name));
+  return `
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="text-xs uppercase tracking-widest text-valRed font-bold">Agent Database</div>
+          <h1 class="font-display text-4xl font-bold uppercase">Explore the Roster</h1>
+        </div>
+        ${state.compareAgents.length ? `
+          <div class="flex items-center gap-3 glass px-4 py-2 rounded-lg">
+            <span class="text-xs">Selected: <b>${state.compareAgents.map(id=>DATA.agents.find(x=>x.id===id).name).join(' vs ')}</b></span>
+            ${state.compareAgents.length === 2 ? `<button onclick="openCompareAgentsModal()" class="px-3 py-1 bg-valRed text-white text-xs font-bold uppercase rounded">Compare Now</button>` : ''}
+            <button onclick="state.compareAgents=[];render()" class="text-xs text-valMuted hover:text-white">Clear</button>
+          </div>
+        ` : `<div class="text-xs text-valMuted">Tip: Click "Compare" on any 2 agents to view side-by-side abilities.</div>`}
+      </div>
+
+      <div class="glass rounded-lg p-4 mb-8 flex flex-wrap gap-3 items-center justify-between">
+        <div class="flex flex-wrap gap-2">
+          ${['All','Duelist','Controller','Initiator','Sentinel'].map(r => `
+            <button onclick="agentFilter.role='${r}';render()" class="px-3.5 py-1.5 rounded text-xs font-bold uppercase tracking-wider ${agentFilter.role===r?'bg-valRed text-white':'bg-valBlack text-valMuted hover:text-white'}">${r}</button>
+          `).join('')}
+        </div>
+        <div class="flex gap-2">
+          <input value="${agentFilter.q}" oninput="agentFilter.q=this.value;render()" placeholder="Search agent..." class="bg-valBlack border border-white/10 rounded px-3 py-1.5 text-sm outline-none focus:border-valRed" />
+          <select onchange="agentFilter.sort=this.value;render()" class="bg-valBlack border border-white/10 rounded px-2.5 py-1.5 text-xs">
+            <option value="default" ${agentFilter.sort==='default'?'selected':''}>Default</option>
+            <option value="az" ${agentFilter.sort==='az'?'selected':''}>A–Z</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        ${list.map(a => {
+          const fav = state.favAgents.includes(a.id);
+          const cmp = state.compareAgents.includes(a.id);
+          return `
+            <div class="glass rounded-xl overflow-hidden flex flex-col justify-between group hover:border-valRed/60 transition">
+              <div>
+                <div class="h-28 p-5 relative flex flex-col justify-end" style="background: linear-gradient(135deg, ${a.color}33, #0F1923);">
+                  <div class="absolute top-3 right-3 flex gap-1.5">
+                    <button onclick="toggleFavAgent('${a.id}')" class="p-1.5 rounded bg-black/50 ${fav?'text-valRed':'text-valMuted hover:text-white'}"><i data-lucide="heart" class="w-4 h-4"></i></button>
+                  </div>
+                  <span class="text-[11px] uppercase font-bold tracking-widest" style="color:${a.color}">${a.role}</span>
+                  <h3 class="font-display text-3xl font-bold uppercase">${a.name}</h3>
+                </div>
+                <div class="p-5">
+                  <div class="text-xs text-valMuted mb-2">Origin: ${a.origin}</div>
+                  <p class="text-sm text-valMuted mb-4">${a.desc}</p>
+                </div>
+              </div>
+              <div class="px-5 pb-5 flex gap-2">
+                <button onclick="openAgentModal('${a.id}')" class="flex-1 py-2 bg-valRed text-white font-display uppercase text-sm font-bold tracking-wider val-btn">View Profile</button>
+                <button onclick="toggleCompareAgent('${a.id}')" class="px-3 py-2 rounded border text-xs font-bold uppercase ${cmp?'bg-white text-valBlack border-white':'border-white/15 text-valMuted hover:text-white'}">${cmp?'Added':'Compare'}</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 4. SKINS VIEW --- */
+let skinFilter = { q: '', weapon: 'All', collection: 'All', sort: 'popular' };
+function renderSkins() {
+  const weapons = ['All', ...new Set(DATA.skins.map(s=>s.weapon))];
+  const cols = ['All', ...new Set(DATA.skins.map(s=>s.collection))];
+  let list = DATA.skins.filter(s =>
+    (skinFilter.weapon === 'All' || s.weapon === skinFilter.weapon) &&
+    (skinFilter.collection === 'All' || s.collection === skinFilter.collection) &&
+    s.name.toLowerCase().includes(skinFilter.q.toLowerCase())
+  );
+  if (skinFilter.sort === 'price-asc') list.sort((a,b)=>a.vp-b.vp);
+  else if (skinFilter.sort === 'price-desc') list.sort((a,b)=>b.vp-a.vp);
+  else list.sort((a,b)=>b.popular-a.popular);
+
+  return `
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="mb-6">
+        <div class="text-xs uppercase tracking-widest text-valRed font-bold">Armory Showcase</div>
+        <h1 class="font-display text-4xl font-bold uppercase">Premium Weapon Skins</h1>
+      </div>
+
+      <div class="glass rounded-lg p-4 mb-8 grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        <input value="${skinFilter.q}" oninput="skinFilter.q=this.value;render()" placeholder="Search skin..." class="bg-valBlack border border-white/10 rounded px-3 py-2 text-sm outline-none focus:border-valRed" />
+        <select onchange="skinFilter.weapon=this.value;render()" class="bg-valBlack border border-white/10 rounded px-3 py-2 text-sm">
+          ${weapons.map(w=>`<option ${skinFilter.weapon===w?'selected':''}>${w}</option>`).join('')}
+        </select>
+        <select onchange="skinFilter.collection=this.value;render()" class="bg-valBlack border border-white/10 rounded px-3 py-2 text-sm">
+          ${cols.map(c=>`<option ${skinFilter.collection===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+        <select onchange="skinFilter.sort=this.value;render()" class="bg-valBlack border border-white/10 rounded px-3 py-2 text-sm">
+          <option value="popular" ${skinFilter.sort==='popular'?'selected':''}>Sort: Popularity</option>
+          <option value="price-asc" ${skinFilter.sort==='price-asc'?'selected':''}>Price: Low to High</option>
+          <option value="price-desc" ${skinFilter.sort==='price-desc'?'selected':''}>Price: High to Low</option>
+        </select>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        ${list.map(s => {
+          const wish = state.wishlistSkins.includes(s.id);
+          return `
+            <div class="glass rounded-xl overflow-hidden flex flex-col justify-between hover:border-valRed/60 transition">
+              <div class="p-5 relative" style="background: radial-gradient(circle at top right, ${s.accent}33, transparent 70%);">
+                <div class="flex justify-between items-start mb-3">
+                  <span class="px-2 py-0.5 text-[10px] uppercase font-bold rounded bg-white/10">${s.tier} • ${s.weapon}</span>
+                  <button onclick="toggleWishlist('${s.id}')" class="p-1.5 rounded bg-black/40 ${wish?'text-valRed':'text-valMuted hover:text-white'}" title="Wishlist"><i data-lucide="star" class="w-4 h-4"></i></button>
+                </div>
+                <div class="text-xs text-valMuted uppercase tracking-wider">${s.collection} Collection</div>
+                <h3 class="font-display text-2xl font-bold mt-0.5">${s.name}</h3>
+                <div class="mt-3 flex items-center justify-between">
+                  <span class="font-display text-xl font-bold text-valRed">${s.vp} VP</span>
+                  <span class="text-xs text-valMuted">${s.variants.length} Variants • Lvl ${s.upgrades}</span>
+                </div>
+              </div>
+              <div class="px-5 py-3 bg-valBlack/50 border-t border-white/5 flex justify-between items-center">
+                <span class="text-xs text-valMuted truncate max-w-[65%]">${s.finisher}</span>
+                <button onclick="openSkinModal('${s.id}')" class="text-xs font-bold uppercase text-valRed hover:underline">View Details</button>
+              </div>
+            </div>
+          `;
+        }).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 5. STORE TRACKER VIEW --- */
+function renderStore() {
+  const rotationSkins = state.storeRotation.map(id => DATA.skins.find(s=>s.id===id)).filter(Boolean);
+  const matches = rotationSkins.filter(s => state.wishlistSkins.includes(s.id));
+  return `
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="text-xs uppercase tracking-widest text-valRed font-bold">Store Reference</div>
+          <h1 class="font-display text-4xl font-bold uppercase">Valorant Store & Price Tracker</h1>
+        </div>
+        <button onclick="simulateStoreRefresh()" class="px-4 py-2 bg-valDark border border-white/15 hover:border-valRed rounded text-xs font-bold uppercase flex items-center gap-2">
+          <i data-lucide="refresh-cw" class="w-4 h-4 text-valRed"></i> Simulate Daily Rotation
+        </button>
+      </div>
+
+      <div class="bg-amber-500/10 border border-amber-500/30 rounded-lg p-4 mb-8 text-sm text-amber-200 flex gap-3 items-start">
+        <i data-lucide="info" class="w-5 h-5 shrink-0 mt-0.5 text-amber-400"></i>
+        <div>
+          <b>Reference Pricing & Privacy Notice:</b> Daily VALORANT store rotations are strictly <b>account-specific</b>. Prices shown below are <b>verified reference VP prices</b> (Last updated: ${state.storeUpdated}). ValoHub never asks for or collects your Riot password or session cookies.
+        </div>
+      </div>
+
+      ${matches.length ? `
+        <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-lg p-4 mb-6 text-sm text-emerald-300">
+          🎯 <b>Wishlist Match Alert:</b> ${matches.map(m=>m.name).join(', ')} appeared in this sample daily rotation!
+        </div>
+      ` : ''}
+
+      <h2 class="font-display text-2xl font-bold uppercase mb-4">Sample Daily 4-Slot Rotation</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-10">
+        ${rotationSkins.map(s => `
+          <div onclick="openSkinModal('${s.id}')" class="cursor-pointer glass rounded-xl p-5 hover:border-valRed transition border-t-2" style="border-color:${s.accent}">
+            <div class="text-[11px] uppercase text-valMuted">${s.collection} • ${s.weapon}</div>
+            <h3 class="font-display text-xl font-bold mt-1">${s.name}</h3>
+            <div class="mt-4 flex items-center justify-between">
+              <span class="font-display text-lg font-bold text-valRed">${s.vp} VP</span>
+              <span class="text-[10px] uppercase px-2 py-0.5 rounded bg-white/10">Ref. Price</span>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 6. TOURNAMENTS VIEW --- */
+let tourneyStatus = 'All';
+function renderTournaments() {
+  const list = DATA.tournaments.filter(t => tourneyStatus === 'All' || t.status === tourneyStatus);
+  return `
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <div class="text-xs uppercase tracking-widest text-valRed font-bold">Compete & Dominate</div>
+          <h1 class="font-display text-4xl font-bold uppercase">Esports Tournaments</h1>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          ${['All','Upcoming','Ongoing','Completed'].map(st => `
+            <button onclick="tourneyStatus='${st}';render()" class="px-3.5 py-1.5 rounded text-xs font-bold uppercase ${tourneyStatus===st?'bg-valRed text-white':'bg-valDark text-valMuted hover:text-white'}">${st}</button>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-6">
+        ${list.map(t => `
+          <div class="glass rounded-xl p-6 flex flex-col justify-between border border-white/10 hover:border-valRed/50 transition">
+            <div>
+              <div class="flex justify-between items-center mb-3">
+                <span class="px-2.5 py-0.5 rounded text-[11px] uppercase font-bold ${t.status==='Upcoming'?'bg-valRed/20 text-valRed':t.status==='Ongoing'?'bg-emerald-500/20 text-emerald-400':'bg-white/10 text-valMuted'}">${t.status}</span>
+                <span class="font-display font-bold text-lg text-amber-400">${t.prizePool}</span>
+              </div>
+              <h3 class="font-display text-2xl font-bold uppercase mb-2">${t.name}</h3>
+              <p class="text-sm text-valMuted mb-4">${t.desc}</p>
+              <div class="grid grid-cols-2 gap-2 text-xs text-valMuted bg-valBlack/60 p-3 rounded mb-4">
+                <div><b>Region:</b> ${t.region}</div>
+                <div><b>Mode:</b> ${t.mode}</div>
+                <div><b>Slots:</b> ${t.teams.length}/${t.maxSlots} Teams</div>
+                <div><b>Entry:</b> ${t.entryFee}</div>
+              </div>
+              ${t.status==='Upcoming' ? `<div class="text-xs text-valMuted mb-4">Starts in: <span class="countdown font-bold text-valRed" data-target="${t.date}">...</span></div>` : ''}
+            </div>
+            <div class="flex gap-3">
+              <button onclick="openTournamentModal('${t.id}')" class="flex-1 py-2.5 rounded border border-white/15 hover:border-valRed text-xs font-bold uppercase">Details & Bracket</button>
+              ${t.status==='Upcoming' ? `<button onclick="openRegisterModal('${t.id}')" class="flex-1 py-2.5 bg-valRed text-white font-display font-bold uppercase tracking-wider val-btn">Register Team</button>` : ''}
+            </div>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 7. NEWS VIEW --- */
+function renderNews() {
+  return `
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10">
+      <div class="mb-8">
+        <div class="text-xs uppercase tracking-widest text-valRed font-bold">Patch Notes & Esports</div>
+        <h1 class="font-display text-4xl font-bold uppercase">Valorant News Hub</h1>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        ${DATA.news.map(n => `
+          <article class="glass rounded-xl p-6 flex flex-col justify-between">
+            <div>
+              <div class="flex justify-between text-xs text-valMuted mb-2">
+                <span class="text-valRed font-bold uppercase">${n.category}</span>
+                <span>${n.date}</span>
+              </div>
+              <h2 class="font-display text-2xl font-bold mb-2">${n.title}</h2>
+              <p class="text-sm text-valMuted mb-4">${n.desc}</p>
+            </div>
+            <button onclick="openNewsModal('${n.id}')" class="self-start text-sm font-bold text-valRed hover:underline">Read Full Article →</button>
+          </article>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 8. COMMUNITY VIEW --- */
+function renderCommunity() {
+  return `
+    <div class="max-w-4xl mx-auto px-4 sm:px-6 py-10">
+      <div class="mb-6">
+        <div class="text-xs uppercase tracking-widest text-valRed font-bold">Community Hub</div>
+        <h1 class="font-display text-4xl font-bold uppercase">Player Discussions & Tips</h1>
+      </div>
+      <form onsubmit="submitPost(event)" class="glass rounded-xl p-5 mb-8 space-y-3">
+        <div class="flex gap-3">
+          <select id="postTag" class="bg-valBlack border border-white/10 rounded px-3 py-2 text-xs font-bold uppercase">
+            <option>Gameplay Tip</option><option>LFG / Team</option><option>Skin Talk</option><option>Tournament</option>
+          </select>
+          <input id="postText" required placeholder="Share a lineup, strategy, or look for teammates..." class="flex-1 bg-valBlack border border-white/10 rounded px-3 py-2 text-sm outline-none focus:border-valRed" />
+        </div>
+        <div class="flex justify-end">
+          <button type="submit" class="px-5 py-2 bg-valRed text-white font-display uppercase font-bold text-sm val-btn">Post to Feed</button>
+        </div>
+      </form>
+      <div class="space-y-4">
+        ${state.posts.map(p => `
+          <div class="glass rounded-xl p-5">
+            <div class="flex justify-between items-center text-xs mb-2">
+              <span class="font-bold text-valWhite">${p.author} <span class="ml-2 px-2 py-0.5 rounded bg-valRed/20 text-valRed uppercase">${p.tag}</span></span>
+              <span class="text-valMuted">${p.time}</span>
+            </div>
+            <p class="text-sm text-valWhite/90">${p.text}</p>
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
+/* --- 9. PLAYER DASHBOARD --- */
+function renderDashboard() {
+  const favs = DATA.agents.filter(a=>state.favAgents.includes(a.id));
+  const wishes = DATA.skins.filter(s=>state.wishlistSkins.includes(s.id));
+  return `
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <div class="glass rounded-xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+        <div>
+          <div class="text-xs uppercase text-valRed font-bold">Player Dashboard</div>
+          <h1 class="font-display text-3xl font-bold uppercase">${state.user ? state.user.name : 'Guest Agent'}</h1>
+          <p class="text-sm text-valMuted">${state.user ? `Riot ID: ${state.user.riotId} • Role: ${state.user.role.toUpperCase()}` : 'Sign in to sync your profile or test Admin features.'}</p>
+        </div>
+        <button onclick="openAuthModal()" class="px-4 py-2 bg-valRed text-white font-display uppercase font-bold text-sm val-btn">${state.user ? 'Switch Account / Sign Out' : 'Sign In / Demo Admin'}</button>
+      </div>
+
+      <div class="grid md:grid-cols-3 gap-6">
+        <div class="glass rounded-xl p-5">
+          <h3 class="font-display text-xl font-bold uppercase mb-3">Favourite Agents (${favs.length})</h3>
+          ${favs.length ? favs.map(a=>`<div onclick="openAgentModal('${a.id}')" class="p-2.5 rounded bg-valBlack/60 mb-2 cursor-pointer hover:text-valRed flex justify-between"><span>${a.name}</span><span class="text-xs text-valMuted">${a.role}</span></div>`).join('') : '<p class="text-xs text-valMuted">No favourite agents yet.</p>'}
+        </div>
+        <div class="glass rounded-xl p-5">
+          <h3 class="font-display text-xl font-bold uppercase mb-3">Skin Wishlist (${wishes.length})</h3>
+          ${wishes.length ? wishes.map(s=>`<div onclick="openSkinModal('${s.id}')" class="p-2.5 rounded bg-valBlack/60 mb-2 cursor-pointer hover:text-valRed flex justify-between"><span>${s.name}</span><span class="text-xs text-valRed font-bold">${s.vp} VP</span></div>`).join('') : '<p class="text-xs text-valMuted">No wishlisted skins yet.</p>'}
+        </div>
+        <div class="glass rounded-xl p-5">
+          <h3 class="font-display text-xl font-bold uppercase mb-3">Registered Tournaments (${state.registeredTournaments.length})</h3>
+          ${state.registeredTournaments.length ? state.registeredTournaments.map(r=>`<div class="p-2.5 rounded bg-valBlack/60 mb-2 text-xs"><b>${r.teamName}</b><div class="text-valMuted">${r.tournamentName}</div></div>`).join('') : '<p class="text-xs text-valMuted">No registrations yet. Join an upcoming tournament!</p>'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+/* --- 10. ADMIN DASHBOARD --- */
+function renderAdmin() {
+  if (!state.user || state.user.role !== 'admin') {
+    return `<div class="max-w-xl mx-auto px-4 py-20 text-center glass rounded-xl my-12">
+      <h2 class="font-display text-3xl font-bold uppercase text-valRed mb-2">Admin Access Required</h2>
+      <p class="text-sm text-valMuted mb-5">Sign in with the Demo Admin role to manage tournaments and tutorials.</p>
+      <button onclick="openAuthModal()" class="px-6 py-2.5 bg-valRed text-white font-display uppercase font-bold val-btn">Sign In as Admin</button>
+    </div>`;
+  }
+  return `
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-10 space-y-8">
+      <div>
+        <div class="text-xs uppercase text-amber-400 font-bold">Role-Protected Control Panel</div>
+        <h1 class="font-display text-4xl font-bold uppercase">Admin Dashboard</h1>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        <form onsubmit="adminAddTournament(event)" class="glass rounded-xl p-6 space-y-3">
+          <h3 class="font-display text-xl font-bold uppercase">Create Tournament</h3>
+          <input id="admTName" required placeholder="Tournament Name" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+          <input id="admTPrize" required placeholder="Prize Pool (e.g. $2,000)" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+          <input id="admTRegion" required placeholder="Region (e.g. Mumbai / APAC)" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+          <button type="submit" class="w-full py-2.5 bg-valRed text-white font-display uppercase font-bold val-btn">Publish Tournament</button>
+        </form>
+        <form onsubmit="adminAddGuide(event)" class="glass rounded-xl p-6 space-y-3">
+          <h3 class="font-display text-xl font-bold uppercase">Publish Tutorial</h3>
+          <input id="admGTitle" required placeholder="Tutorial Title" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+          <select id="admGDiff" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm"><option>Beginner</option><option>Intermediate</option><option>Advanced</option></select>
+          <textarea id="admGDesc" required placeholder="Short description & key takeaway..." class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm"></textarea>
+          <button type="submit" class="w-full py-2.5 bg-valRed text-white font-display uppercase font-bold val-btn">Publish Guide</button>
+        </form>
+      </div>
+    </div>
+  `;
+}
+
+/* ================= MODALS & ACTIONS ================= */
+function openModal(html) {
+  document.getElementById('modalContent').innerHTML = html;
+  document.getElementById('modalOverlay').classList.remove('hidden');
+  lucide.createIcons();
+}
+function closeModal() { document.getElementById('modalOverlay').classList.add('hidden'); }
+
+function openAgentModal(id) {
+  const a = DATA.agents.find(x=>x.id===id);
+  openModal(`
+    <div class="p-6">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs uppercase font-bold tracking-widest" style="color:${a.color}">${a.role} • ${a.origin}</span>
+          <h2 class="font-display text-4xl font-bold uppercase">${a.name}</h2>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded bg-valBlack hover:text-valRed"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-sm text-valMuted mb-5">${a.bio}</p>
+      <h3 class="font-display text-lg uppercase font-bold mb-3 text-valRed">Abilities</h3>
+      <div class="grid sm:grid-cols-2 gap-3 mb-5">
+        ${a.abilities.map(ab=>`
+          <div class="bg-valBlack/80 border border-white/10 rounded-lg p-3.5">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="w-6 h-6 rounded bg-valRed/20 text-valRed text-xs font-bold flex items-center justify-center">${ab.key}</span>
+              <span class="font-bold text-sm">${ab.name}</span>
+              <span class="text-[10px] uppercase text-valMuted ml-auto">${ab.type}</span>
+            </div>
+            <p class="text-xs text-valMuted">${ab.desc}</p>
+          </div>
+        `).join('')}
+      </div>
+      <div class="bg-valRed/10 border border-valRed/30 rounded-lg p-4 text-sm">
+        <b>Strategic Tip:</b> ${a.tips}<br/>
+        <span class="text-xs text-valMuted">Recommended Maps: ${a.maps.join(', ')}</span>
+      </div>
+    </div>
+  `);
+}
+
+function openCompareAgentsModal() {
+  const [a, b] = state.compareAgents.map(id => DATA.agents.find(x=>x.id===id));
+  openModal(`
+    <div class="p-6">
+      <div class="flex justify-between items-center mb-4">
+        <h2 class="font-display text-2xl font-bold uppercase">Agent Comparison</h2>
+        <button onclick="closeModal()" class="p-1.5 rounded bg-valBlack"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid grid-cols-2 gap-4">
+        ${[a,b].map(x=>`
+          <div class="bg-valBlack/70 rounded-lg p-4 border border-white/10">
+            <div class="text-xs uppercase font-bold" style="color:${x.color}">${x.role}</div>
+            <h3 class="font-display text-2xl font-bold uppercase mb-2">${x.name}</h3>
+            <p class="text-xs text-valMuted mb-3">Maps: ${x.maps.join(', ')}</p>
+            ${x.abilities.map(ab=>`<div class="text-xs mb-2"><b>[${ab.key}] ${ab.name}:</b> <span class="text-valMuted">${ab.desc}</span></div>`).join('')}
+          </div>
+        `).join('')}
+      </div>
+    </div>
+  `);
+}
+
+function openSkinModal(id) {
+  const s = DATA.skins.find(x=>x.id===id);
+  openModal(`
+    <div class="p-6">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs uppercase text-valRed font-bold">${s.collection} Collection • ${s.tier}</span>
+          <h2 class="font-display text-3xl font-bold uppercase">${s.name}</h2>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded bg-valBlack"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <div class="grid sm:grid-cols-2 gap-4 bg-valBlack/70 rounded-lg p-4 mb-4 text-sm">
+        <div><b>Weapon:</b> ${s.weapon}</div>
+        <div><b>Reference Price:</b> <span class="text-valRed font-bold">${s.vp} VP</span></div>
+        <div><b>Upgrade Levels:</b> ${s.upgrades}</div>
+        <div><b>Finisher:</b> ${s.finisher}</div>
+      </div>
+      <div class="mb-4">
+        <div class="text-xs uppercase text-valMuted font-bold mb-2">Color Variants</div>
+        <div class="flex flex-wrap gap-2">${s.variants.map(v=>`<span class="px-3 py-1 rounded bg-white/10 text-xs">${v}</span>`).join('')}</div>
+      </div>
+      <p class="text-sm text-valMuted mb-5"><b>VFX & Animations:</b> ${s.vfx}</p>
+      <button onclick="toggleWishlist('${s.id}');closeModal()" class="px-5 py-2.5 bg-valRed text-white font-display uppercase font-bold val-btn">
+        ${state.wishlistSkins.includes(s.id) ? 'Remove from Wishlist' : 'Add to Wishlist'}
+      </button>
+    </div>
+  `);
+}
+
+function openGuideModal(id) {
+  const g = DATA.guides.find(x=>x.id===id);
+  openModal(`
+    <div class="p-6">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs uppercase text-valRed font-bold">${g.category} • ${g.difficulty} • ${g.readTime}</span>
+          <h2 class="font-display text-3xl font-bold mt-1">${g.title}</h2>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded bg-valBlack"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-sm text-valMuted mb-4">${g.desc}</p>
+      <ol class="list-decimal list-inside space-y-2 text-sm mb-5 bg-valBlack/60 p-4 rounded-lg">
+        ${g.steps.map(st=>`<li>${st}</li>`).join('')}
+      </ol>
+      <div class="bg-valRed/10 border border-valRed/30 p-3.5 rounded text-sm mb-5"><b>Pro Tip:</b> ${g.tips}</div>
+      <button onclick="toggleCompleteGuide('${g.id}');closeModal()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-display uppercase font-bold rounded">
+        ${state.completedGuides.includes(g.id) ? 'Completed ✓' : 'Mark as Completed'}
+      </button>
+    </div>
+  `);
+}
+
+function openTournamentModal(id) {
+  const t = DATA.tournaments.find(x=>x.id===id);
+  openModal(`
+    <div class="p-6">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <span class="text-xs uppercase text-valRed font-bold">${t.status} • ${t.region}</span>
+          <h2 class="font-display text-3xl font-bold uppercase">${t.name}</h2>
+        </div>
+        <button onclick="closeModal()" class="p-1.5 rounded bg-valBlack"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-sm text-valMuted mb-4">${t.desc}</p>
+      <div class="grid sm:grid-cols-2 gap-4 mb-5 text-xs">
+        <div class="bg-valBlack/70 p-4 rounded-lg">
+          <div class="font-bold uppercase text-valRed mb-2">Prize Distribution</div>
+          ${t.prizes.map(p=>`<div class="mb-1">• ${p}</div>`).join('')}
+        </div>
+        <div class="bg-valBlack/70 p-4 rounded-lg">
+          <div class="font-bold uppercase text-valRed mb-2">Rules & Format (${t.format})</div>
+          ${t.rules.map(r=>`<div class="mb-1">• ${r}</div>`).join('')}
+        </div>
+      </div>
+      <div class="mb-5">
+        <div class="text-xs uppercase font-bold text-valMuted mb-2">Registered Teams (${t.teams.length}/${t.maxSlots})</div>
+        <div class="flex flex-wrap gap-2">${t.teams.map(tm=>`<span class="px-3 py-1 rounded bg-white/10 text-xs font-semibold">${tm}</span>`).join('')}</div>
+      </div>
+      ${t.status==='Upcoming' ? `<button onclick="openRegisterModal('${t.id}')" class="w-full py-2.5 bg-valRed text-white font-display uppercase font-bold val-btn">Register Your Team</button>` : ''}
+    </div>
+  `);
+}
+
+function openRegisterModal(id) {
+  const t = DATA.tournaments.find(x=>x.id===id);
+  openModal(`
+    <form onsubmit="submitRegistration(event, '${t.id}')" class="p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="font-display text-2xl font-bold uppercase">Register — ${t.name}</h2>
+        <button type="button" onclick="closeModal()" class="p-1.5 rounded bg-valBlack"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <input id="regTeam" required placeholder="Team Name (e.g. Radiant Five)" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+      <input id="regCaptain" required placeholder="Captain Riot ID (e.g. Daksh#IND)" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+      <input id="regEmail" type="email" required placeholder="Contact Email" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+      <textarea id="regRoster" required rows="3" placeholder="Team Roster (5 Riot IDs, comma separated)" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm"></textarea>
+      <button type="submit" class="w-full py-3 bg-valRed text-white font-display uppercase font-bold val-btn">Confirm Registration</button>
+    </form>
+  `);
+}
+
+function openNewsModal(id) {
+  const n = DATA.news.find(x=>x.id===id);
+  openModal(`
+    <div class="p-6">
+      <div class="flex justify-between items-start mb-3">
+        <span class="text-xs uppercase text-valRed font-bold">${n.category} • ${n.date}</span>
+        <button onclick="closeModal()" class="p-1.5 rounded bg-valBlack"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <h2 class="font-display text-3xl font-bold mb-4">${n.title}</h2>
+      <p class="text-sm text-valWhite/90 leading-relaxed">${n.body}</p>
+    </div>
+  `);
+}
+
+function openAuthModal() {
+  openModal(`
+    <div class="p-6 space-y-4">
+      <div class="flex justify-between items-center">
+        <h2 class="font-display text-2xl font-bold uppercase">Account Access</h2>
+        <button onclick="closeModal()" class="p-1.5 rounded bg-valBlack"><i data-lucide="x" class="w-5 h-5"></i></button>
+      </div>
+      <p class="text-xs text-valMuted">Demo authentication (replace with Supabase Auth in production).</p>
+      <form onsubmit="handleDemoLogin(event)" class="space-y-3">
+        <input id="authName" required placeholder="Display Name" value="${state.user?.name||'Daksh'}" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+        <input id="authRiot" required placeholder="Riot ID (e.g. Daksh#VAL)" value="${state.user?.riotId||'Daksh#IND'}" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm" />
+        <select id="authRole" class="w-full bg-valBlack border border-white/10 rounded px-3 py-2 text-sm">
+          <option value="player">Player Role</option>
+          <option value="admin" selected>Admin Role (Unlocks Admin Panel)</option>
+        </select>
+        <div class="flex gap-2">
+          <button type="submit" class="flex-1 py-2.5 bg-valRed text-white font-display uppercase font-bold val-btn">Sign In</button>
+          ${state.user ? `<button type="button" onclick="state.user=null;saveState();closeModal();render();toast('Signed out')" class="px-4 py-2.5 rounded border border-white/15 text-xs uppercase font-bold">Sign Out</button>` : ''}
+        </div>
+      </form>
+    </div>
+  `);
+}
+
+function openSearchModal() {
+  openModal(`
+    <div class="p-6">
+      <div class="flex items-center gap-2 border-b border-white/10 pb-3 mb-4">
+        <i data-lucide="search" class="w-5 h-5 text-valRed"></i>
+        <input id="globalSearchInput" autofocus oninput="runGlobalSearch(this.value)" placeholder="Search agents, skins, guides, tournaments, news..." class="flex-1 bg-transparent outline-none text-base" />
+        <button onclick="closeModal()" class="text-xs text-valMuted">ESC</button>
+      </div>
+      <div id="globalSearchResults" class="space-y-2 max-h-80 overflow-y-auto text-sm text-valMuted">Type to search across the entire Valorant Gaming Hub...</div>
+    </div>
+  `);
+  setTimeout(() => document.getElementById('globalSearchInput')?.focus(), 50);
+}
+
+function runGlobalSearch(q) {
+  const box = document.getElementById('globalSearchResults');
+  if (!q.trim()) { box.innerHTML = 'Type to search across the entire Valorant Gaming Hub...'; return; }
+  const lq = q.toLowerCase();
+  const hits = [
+    ...DATA.agents.filter(a=>a.name.toLowerCase().includes(lq)).map(a=>({ type:'Agent', title:a.name, act:`closeModal();openAgentModal('${a.id}')` })),
+    ...DATA.skins.filter(s=>s.name.toLowerCase().includes(lq)||s.collection.toLowerCase().includes(lq)).map(s=>({ type:'Skin', title:`${s.name} (${s.vp} VP)`, act:`closeModal();openSkinModal('${s.id}')` })),
+    ...DATA.guides.filter(g=>g.title.toLowerCase().includes(lq)).map(g=>({ type:'Guide', title:g.title, act:`closeModal();openGuideModal('${g.id}')` })),
+    ...DATA.tournaments.filter(t=>t.name.toLowerCase().includes(lq)).map(t=>({ type:'Tournament', title:t.name, act:`closeModal();openTournamentModal('${t.id}')` })),
+    ...DATA.news.filter(n=>n.title.toLowerCase().includes(lq)).map(n=>({ type:'News', title:n.title, act:`closeModal();openNewsModal('${n.id}')` }))
+  ];
+  box.innerHTML = hits.length ? hits.map(h=>`
+    <button onclick="${h.act}" class="w-full text-left p-2.5 rounded bg-valBlack/70 hover:bg-valRed/20 flex justify-between items-center text-valWhite">
+      <span>${h.title}</span><span class="text-[10px] uppercase px-2 py-0.5 rounded bg-white/10 text-valRed font-bold">${h.type}</span>
+    </button>
+  `).join('') : '<div class="py-6 text-center">No matching results found.</div>';
+}
+
+/* ================= INTERACTIVE HANDLERS ================= */
+function toggleFavAgent(id) {
+  state.favAgents = state.favAgents.includes(id) ? state.favAgents.filter(x=>x!==id) : [...state.favAgents, id];
+  saveState(); render(); toast('Updated favourite agents');
+}
+function toggleCompareAgent(id) {
+  if (state.compareAgents.includes(id)) state.compareAgents = state.compareAgents.filter(x=>x!==id);
+  else if (state.compareAgents.length < 2) state.compareAgents.push(id);
+  else { toast('Select at most 2 agents to compare'); return; }
+  render();
+}
+function toggleWishlist(id) {
+  state.wishlistSkins = state.wishlistSkins.includes(id) ? state.wishlistSkins.filter(x=>x!==id) : [...state.wishlistSkins, id];
+  saveState(); render(); toast('Updated skin wishlist');
+}
+function toggleSaveGuide(id) {
+  state.savedGuides = state.savedGuides.includes(id) ? state.savedGuides.filter(x=>x!==id) : [...state.savedGuides, id];
+  saveState(); render(); toast('Updated bookmarked guides');
+}
+function toggleCompleteGuide(id) {
+  state.completedGuides = state.completedGuides.includes(id) ? state.completedGuides.filter(x=>x!==id) : [...state.completedGuides, id];
+  saveState(); render(); toast('Learning progress updated!');
+}
+function simulateStoreRefresh() {
+  const shuffled = [...DATA.skins].sort(() => 0.5 - Math.random()).slice(0,4).map(s=>s.id);
+  state.storeRotation = shuffled;
+  state.storeUpdated = new Date().toLocaleString() + ' (Sample Rotation)';
+  saveState(); render(); toast('Simulated new daily store rotation');
+}
+function submitRegistration(e, tId) {
+  e.preventDefault();
+  const t = DATA.tournaments.find(x=>x.id===tId);
+  const team = document.getElementById('regTeam').value.trim();
+  t.teams.push(team);
+  state.registeredTournaments.push({ tournamentId: tId, tournamentName: t.name, teamName: team });
+  saveState(); closeModal(); render(); toast(`Team "${team}" registered for ${t.name}!`);
+}
+function submitPost(e) {
+  e.preventDefault();
+  state.posts.unshift({
+    id: 'p' + Date.now(),
+    author: state.user ? state.user.riotId : 'Guest#VAL',
+    tag: document.getElementById('postTag').value,
+    time: 'Just now',
+    text: document.getElementById('postText').value.trim()
+  });
+  saveState(); render(); toast('Posted to Community Feed');
+}
+function handleDemoLogin(e) {
+  e.preventDefault();
+  state.user = {
+    name: document.getElementById('authName').value.trim(),
+    riotId: document.getElementById('authRiot').value.trim(),
+    role: document.getElementById('authRole').value
+  };
+  saveState(); closeModal(); render(); toast(`Signed in as ${state.user.name} (${state.user.role})`);
+}
+function adminAddTournament(e) {
+  e.preventDefault();
+  DATA.tournaments.unshift({
+    id: 't' + Date.now(), name: document.getElementById('admTName').value, status: 'Upcoming',
+    date: '2027-01-15T19:00:00+05:30', region: document.getElementById('admTRegion').value,
+    mode: '5v5 Competitive', teamSize: 5, entryFee: 'Free', prizePool: document.getElementById('admTPrize').value,
+    maxSlots: 16, deadline: 'Jan 12, 2027', format: 'Single Elimination', desc: 'Created via Admin Dashboard.',
+    rules: ['Standard competitive ruleset.'], prizes: ['1st: 70%', '2nd: 30%'], teams: []
+  });
+  toast('New tournament published!'); navigate('tournaments');
+}
+function adminAddGuide(e) {
+  e.preventDefault();
+  DATA.guides.unshift({
+    id: 'g' + Date.now(), title: document.getElementById('admGTitle').value, category: 'Advanced Strategies',
+    difficulty: document.getElementById('admGDiff').value, readTime: '5 min', popular: 100,
+    desc: document.getElementById('admGDesc').value, steps: ['Review map callouts.', 'Practice in custom lobby.', 'Apply in competitive matches.'],
+    tips: 'Published via ValoHub Admin Panel.'
+  });
+  toast('New tutorial published!'); navigate('guides');
+}
+
+/* ================= COUNTDOWNS & SHORTCUTS ================= */
+let cdInterval;
+function startCountdowns() {
+  clearInterval(cdInterval);
+  const tick = () => {
+    document.querySelectorAll('.countdown').forEach(el => {
+      const diff = new Date(el.dataset.target) - new Date();
+      if (diff <= 0) { el.textContent = 'LIVE NOW'; return; }
+      const d = Math.floor(diff/86400000), h = Math.floor((diff%86400000)/3600000), m = Math.floor((diff%3600000)/60000), s = Math.floor((diff%60000)/1000);
+      el.textContent = `${d}d ${h}h ${m}m ${s}s`;
+    });
+  };
+  tick();
+  cdInterval = setInterval(tick, 1000);
+}
+
+window.addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); openSearchModal(); }
+  if (e.key === 'Escape') closeModal();
+});
+
+render();
+</script>
+</body>
+</html>
